@@ -19,6 +19,8 @@ export async function loginAction(
 ): Promise<AdminFormState> {
   const pin = String(formData.get("pin") ?? "").trim();
   if (!(await tryLogin(pin))) {
+    // freio simples contra tentativa e erro de PIN
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     return { error: "PIN incorreto. Tente novamente." };
   }
   redirect("/admin");

@@ -9,6 +9,19 @@ function revalidateAll(token: string) {
   revalidatePath("/inscritos");
 }
 
+// Mantém o nome da família apontando para o primeiro adulto (ou primeiro
+// participante) mesmo depois de renomear/remover quem criou a inscrição.
+async function syncResponsibleName(groupId: string) {
+  await query(
+    `UPDATE groups SET responsible_name = COALESCE(
+       (SELECT name FROM participants WHERE group_id = $1
+        ORDER BY (kind = 'adult') DESC, created_at ASC LIMIT 1),
+       responsible_name
+     ) WHERE id = $1`,
+    [groupId]
+  );
+}
+
 export async function addParticipant(token: string, formData: FormData) {
   const group = await getGroupByToken(token);
   if (!group) return;
@@ -19,6 +32,7 @@ export async function addParticipant(token: string, formData: FormData) {
     "INSERT INTO participants (group_id, name, kind) VALUES ($1, $2, $3)",
     [group.id, name, kind]
   );
+  await syncResponsibleName(group.id);
   revalidateAll(token);
 }
 
@@ -37,6 +51,7 @@ export async function updateParticipant(
     "UPDATE participants SET name = $1, kind = $2 WHERE id = $3 AND group_id = $4",
     [name, kind, participantId, group.id]
   );
+  await syncResponsibleName(group.id);
   revalidateAll(token);
 }
 
@@ -48,6 +63,7 @@ export async function removeParticipant(token: string, participantId: string) {
     participantId,
     group.id,
   ]);
+  await syncResponsibleName(group.id);
   revalidateAll(token);
 }
 

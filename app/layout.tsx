@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Festa Julina da Família Simões Mendes 2026",
   description:
     "Inscrição e rateio da Festa Julina da Família Simões Mendes 2026",
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

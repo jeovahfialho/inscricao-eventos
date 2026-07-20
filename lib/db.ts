@@ -39,6 +39,7 @@ const SCHEMA_SQL = `
     kind text NOT NULL CHECK (kind IN ('adult', 'child')),
     created_at timestamptz NOT NULL DEFAULT now()
   );
+  CREATE INDEX IF NOT EXISTS participants_group_id_idx ON participants (group_id);
   CREATE TABLE IF NOT EXISTS items (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
