@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-festa-cream: #fff8ec;
+  --color-festa-paper: #fffdf7;
+  --color-festa-red: #c2402a;
+  --color-festa-red-dark: #9e3320;
+  --color-festa-orange: #e07b39;
+  --color-festa-yellow: #f6b23c;
+  --color-festa-green: #3e7c4f;
+  --color-festa-blue: #2e6f95;
+  --color-festa-brown: #4a2c1a;
+  --color-festa-brown-soft: #7a5c42;
+}
+
+html {
+  background-color: var(--color-festa-cream);
+}
+
+body {
+  background-color: var(--color-festa-cream);
+  color: var(--color-festa-brown);
+  font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa,
+    Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri,
+    source-sans-pro, ui-sans-serif, system-ui, sans-serif;
+}
+
+.card {
+  background-color: var(--color-festa-paper);
+  border: 1px solid #f0e2c8;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(74, 44, 26, 0.07);
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-festa-red);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 0.9rem;
+  padding: 0.9rem 1.5rem;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+  text-align: center;
+}
+.btn-primary:hover {
+  background-color: var(--color-festa-red-dark);
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #fff;
+  color: var(--color-festa-red);
+  border: 2px solid var(--color-festa-red);
+  font-weight: 700;
+  border-radius: 0.9rem;
+  padding: 0.85rem 1.5rem;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+  text-align: center;
+}
+.btn-secondary:hover {
+  background-color: #fdeee9;
+}
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.input {
+  width: 100%;
+  background-color: #fff;
+  border: 1.5px solid #e5d5b5;
+  border-radius: 0.7rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-festa-brown);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-festa-orange);
+  box-shadow: 0 0 0 3px rgba(224, 123, 57, 0.2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}

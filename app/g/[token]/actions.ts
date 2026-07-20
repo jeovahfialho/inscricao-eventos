@@ -1,0 +1,60 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getGroupByToken, query } from "@/lib/db";
+
+function revalidateAll(token: string) {
+  revalidatePath(`/g/${token}`);
+  revalidatePath("/inscritos");
+}
+
+export async function addParticipant(token: string, formData: FormData) {
+  const group = await getGroupByToken(token);
+  if (!group) return;
+  const name = String(formData.get("pname") ?? "").trim();
+  const kind = String(formData.get("pkind")) === "child" ? "child" : "adult";
+  if (!name) return;
+  await query(
+    "INSERT INTO participants (group_id, name, kind) VALUES ($1, $2, $3)",
+    [group.id, name, kind]
+  );
+  revalidateAll(token);
+}
+
+export async function updateParticipant(
+  token: string,
+  participantId: string,
+  formData: FormData
+) {
+  const group = await getGroupByToken(token);
+  if (!group) return;
+  if (!group.participants.some((p) => p.id === participantId)) return;
+  const name = String(formData.get("pname") ?? "").trim();
+  const kind = String(formData.get("pkind")) === "child" ? "child" : "adult";
+  if (!name) return;
+  await query(
+    "UPDATE participants SET name = $1, kind = $2 WHERE id = $3 AND group_id = $4",
+    [name, kind, participantId, group.id]
+  );
+  revalidateAll(token);
+}
+
+export async function removeParticipant(token: string, participantId: string) {
+  const group = await getGroupByToken(token);
+  if (!group) return;
+  if (group.participants.length <= 1) return; // grupo precisa de ao menos 1 participante
+  await query("DELETE FROM participants WHERE id = $1 AND group_id = $2", [
+    participantId,
+    group.id,
+  ]);
+  revalidateAll(token);
+}
+
+export async function deleteGroup(token: string) {
+  const group = await getGroupByToken(token);
+  if (!group) return;
+  await query("DELETE FROM groups WHERE id = $1", [group.id]);
+  revalidatePath("/inscritos");
+  redirect("/");
+}
