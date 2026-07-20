@@ -36,23 +36,29 @@ export async function addParticipant(token: string, formData: FormData) {
   revalidateAll(token);
 }
 
+export type UpdateState = { ok?: boolean; error?: string } | null;
+
 export async function updateParticipant(
   token: string,
   participantId: string,
+  _prev: UpdateState,
   formData: FormData
-) {
+): Promise<UpdateState> {
   const group = await getGroupByToken(token);
-  if (!group) return;
-  if (!group.participants.some((p) => p.id === participantId)) return;
+  if (!group) return { error: "Inscrição não encontrada." };
+  if (!group.participants.some((p) => p.id === participantId)) {
+    return { error: "Participante não encontrado. Recarregue a página." };
+  }
   const name = String(formData.get("pname") ?? "").trim();
   const kind = String(formData.get("pkind")) === "child" ? "child" : "adult";
-  if (!name) return;
+  if (!name) return { error: "Informe o nome." };
   await query(
     "UPDATE participants SET name = $1, kind = $2 WHERE id = $3 AND group_id = $4",
     [name, kind, participantId, group.id]
   );
   await syncResponsibleName(group.id);
   revalidateAll(token);
+  return { ok: true };
 }
 
 export async function removeParticipant(token: string, participantId: string) {

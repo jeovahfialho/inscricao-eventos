@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import ConfirmButton from "@/components/ConfirmButton";
 import CopyLinkButton from "@/components/CopyLinkButton";
+import ParticipantEditRow from "@/components/ParticipantEditRow";
 import ParticipantList from "@/components/ParticipantList";
 import { isAdmin } from "@/lib/auth";
 import { getGroupByToken, getGroupsWithParticipants, getItems } from "@/lib/db";
@@ -16,12 +17,7 @@ import {
   isGroupEligible,
   shareForGroup,
 } from "@/lib/rateio";
-import {
-  addParticipant,
-  deleteGroup,
-  removeParticipant,
-  updateParticipant,
-} from "./actions";
+import { addParticipant, deleteGroup } from "./actions";
 
 export const metadata = {
   title: "Minha inscrição — Festa Julina Simões Mendes 2026",
@@ -177,39 +173,11 @@ export default async function GroupPage({
             <ul className="flex flex-col gap-3">
               {group.participants.map((p) => (
                 <li key={p.id} className="rounded-xl border border-[#f0e2c8] bg-white p-3">
-                  <form
-                    action={updateParticipant.bind(null, token, p.id)}
-                    className="flex flex-col gap-2"
-                  >
-                    <input
-                      type="text"
-                      name="pname"
-                      defaultValue={p.name}
-                      className="input"
-                      required
-                    />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select name="pkind" defaultValue={p.kind} className="input w-auto flex-1 min-w-32">
-                        <option value="adult">🧑 Adulto</option>
-                        <option value="child">🧒 Criança</option>
-                      </select>
-                      <button
-                        type="submit"
-                        className="rounded-lg bg-festa-green text-white text-sm font-semibold px-4 py-2"
-                      >
-                        Salvar
-                      </button>
-                      {group.participants.length > 1 && (
-                        <button
-                          type="submit"
-                          formAction={removeParticipant.bind(null, token, p.id)}
-                          className="rounded-lg border-2 border-festa-red text-festa-red text-sm font-semibold px-3 py-1.5"
-                        >
-                          Remover
-                        </button>
-                      )}
-                    </div>
-                  </form>
+                  <ParticipantEditRow
+                    token={token}
+                    participant={p}
+                    canRemove={group.participants.length > 1}
+                  />
                 </li>
               ))}
             </ul>
