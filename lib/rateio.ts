@@ -2,48 +2,64 @@ import type { GroupWithParticipants, Item } from "./db";
 
 export type ItemShare = {
   item: Item;
-  eligibleGroupCount: number;
-  quotaCents: number | null; // null quando ainda não há famílias elegíveis
+  // nº de adultos inscritos (split 'adults') ou de famílias com criança ('with_children')
+  eligibleCount: number;
+  unitCents: number | null; // cota por adulto ou por família; null sem elegíveis
 };
 
 export function groupHasChildren(group: GroupWithParticipants): boolean {
   return group.participants.some((p) => p.kind === "child");
 }
 
+export function groupAdultCount(group: GroupWithParticipants): number {
+  return group.participants.filter((p) => p.kind === "adult").length;
+}
+
 export function isGroupEligible(
   item: Item,
   group: GroupWithParticipants
 ): boolean {
-  return item.split_mode === "all" || groupHasChildren(group);
+  return item.split_mode === "with_children"
+    ? groupHasChildren(group)
+    : groupAdultCount(group) > 0;
 }
 
-// Cota por família de cada item: valor ÷ nº de famílias elegíveis.
 export function computeItemShares(
   items: Item[],
   groups: GroupWithParticipants[]
 ): ItemShare[] {
   return items.map((item) => {
-    const eligible = groups.filter((g) => isGroupEligible(item, g));
+    const eligibleCount =
+      item.split_mode === "with_children"
+        ? groups.filter(groupHasChildren).length
+        : groups.reduce((sum, g) => sum + groupAdultCount(g), 0);
     return {
       item,
-      eligibleGroupCount: eligible.length,
-      quotaCents:
-        eligible.length > 0
-          ? Math.ceil(item.value_cents / eligible.length)
-          : null,
+      eligibleCount,
+      unitCents:
+        eligibleCount > 0 ? Math.ceil(item.value_cents / eligibleCount) : null,
     };
   });
+}
+
+// Quanto uma família paga por um item: cota × nº de adultos dela ('adults')
+// ou uma cota por família ('with_children').
+export function shareForGroup(
+  share: ItemShare,
+  group: GroupWithParticipants
+): number {
+  if (share.unitCents === null) return 0;
+  if (!isGroupEligible(share.item, group)) return 0;
+  return share.item.split_mode === "with_children"
+    ? share.unitCents
+    : share.unitCents * groupAdultCount(group);
 }
 
 export function groupTotalCents(
   shares: ItemShare[],
   group: GroupWithParticipants
 ): number {
-  return shares.reduce((sum, share) => {
-    if (share.quotaCents === null) return sum;
-    if (!isGroupEligible(share.item, group)) return sum;
-    return sum + share.quotaCents;
-  }, 0);
+  return shares.reduce((sum, share) => sum + shareForGroup(share, group), 0);
 }
 
 export function formatBRL(cents: number): string {

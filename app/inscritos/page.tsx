@@ -124,8 +124,8 @@ export default async function InscritosPage() {
         ) : (
           <>
             <p className="text-xs text-festa-brown-soft mb-3">
-              Divisão por família. Itens de criança são divididos apenas entre
-              as famílias que têm criança.
+              Itens gerais são divididos entre os adultos inscritos; itens de
+              criança, entre as famílias que têm criança.
             </p>
             <ul className="divide-y divide-[#f0e2c8]">
               {shares.map((s) => (
@@ -136,19 +136,20 @@ export default async function InscritosPage() {
                   <div>
                     <span className="font-semibold">{s.item.name}</span>
                     <span className="block text-xs text-festa-brown-soft">
-                      {formatBRL(s.item.value_cents)} ÷ {s.eligibleGroupCount}{" "}
-                      família{s.eligibleGroupCount === 1 ? "" : "s"}
+                      {formatBRL(s.item.value_cents)} ÷ {s.eligibleCount}{" "}
                       {s.item.split_mode === "with_children"
-                        ? " (só quem tem criança)"
-                        : " (todas)"}
+                        ? `família${s.eligibleCount === 1 ? "" : "s"} com criança`
+                        : `adulto${s.eligibleCount === 1 ? "" : "s"}`}
                     </span>
                   </div>
                   <span className="font-bold whitespace-nowrap text-right">
-                    {s.quotaCents !== null ? (
+                    {s.unitCents !== null ? (
                       <>
-                        {formatBRL(s.quotaCents)}
+                        {formatBRL(s.unitCents)}
                         <span className="block text-[0.65rem] font-normal text-festa-brown-soft">
-                          por família
+                          {s.item.split_mode === "with_children"
+                            ? "por família"
+                            : "por adulto"}
                         </span>
                       </>
                     ) : (

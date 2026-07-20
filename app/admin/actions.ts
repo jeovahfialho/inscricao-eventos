@@ -42,7 +42,7 @@ export async function addItemAction(
   const splitMode =
     String(formData.get("split_mode")) === "with_children"
       ? "with_children"
-      : "all";
+      : "adults";
 
   if (!name) return { error: "Informe o nome do item." };
   if (valueCents === null || valueCents === 0) {

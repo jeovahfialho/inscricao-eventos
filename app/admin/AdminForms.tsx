@@ -99,14 +99,14 @@ export function AddItemForm() {
           <input
             type="radio"
             name="split_mode"
-            value="all"
+            value="adults"
             defaultChecked
             className="accent-[#c2402a]"
           />
           <span>
-            <span className="font-semibold">Ratear para todas as famílias</span>
+            <span className="font-semibold">Ratear entre os adultos</span>
             <span className="block text-xs text-festa-brown-soft">
-              ex: música, bebidas, decoração
+              valor ÷ total de adultos inscritos · ex: música, bebidas, carnes
             </span>
           </span>
         </label>
@@ -119,10 +119,10 @@ export function AddItemForm() {
           />
           <span>
             <span className="font-semibold">
-              Apenas famílias com crianças
+              Ratear entre famílias com crianças
             </span>
             <span className="block text-xs text-festa-brown-soft">
-              ex: brinquedos, recreação infantil
+              valor ÷ nº de famílias que têm criança · ex: brinquedos
             </span>
           </span>
         </label>

@@ -48,9 +48,13 @@ const SCHEMA_SQL = `
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
     value_cents integer NOT NULL CHECK (value_cents >= 0),
-    split_mode text NOT NULL CHECK (split_mode IN ('all', 'with_children')),
+    split_mode text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
   );
+  ALTER TABLE items DROP CONSTRAINT IF EXISTS items_split_mode_check;
+  UPDATE items SET split_mode = 'adults' WHERE split_mode = 'all';
+  ALTER TABLE items ADD CONSTRAINT items_split_mode_check
+    CHECK (split_mode IN ('adults', 'with_children'));
 `;
 
 async function ensureSchema(): Promise<void> {
@@ -94,7 +98,7 @@ export type Item = {
   id: string;
   name: string;
   value_cents: number;
-  split_mode: "all" | "with_children";
+  split_mode: "adults" | "with_children";
 };
 
 export type GroupWithParticipants = Group & { participants: Participant[] };

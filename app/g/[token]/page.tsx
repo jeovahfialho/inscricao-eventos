@@ -11,8 +11,10 @@ import { ENDERECO, MAPS_URL } from "@/lib/evento";
 import {
   computeItemShares,
   formatBRL,
+  groupAdultCount,
   groupTotalCents,
   isGroupEligible,
+  shareForGroup,
 } from "@/lib/rateio";
 import {
   addParticipant,
@@ -61,6 +63,7 @@ export default async function GroupPage({
   const shares = computeItemShares(items, allGroups);
   const myShares = shares.filter((s) => isGroupEligible(s.item, group));
   const total = groupTotalCents(shares, group);
+  const myAdults = groupAdultCount(group);
 
   return (
     <div className="pt-4 sm:pt-6 max-w-lg mx-auto flex flex-col gap-5">
@@ -119,8 +122,9 @@ export default async function GroupPage({
         ) : (
           <>
             <p className="text-xs text-festa-brown-soft mb-3">
-              Divisão por família. Os valores se ajustam conforme novas
-              inscrições chegam.
+              Itens gerais são divididos entre os adultos; itens de criança,
+              entre as famílias com criança. Os valores se ajustam conforme
+              novas inscrições chegam.
             </p>
             <ul className="divide-y divide-[#f0e2c8]">
               {myShares.map((s) => (
@@ -131,14 +135,17 @@ export default async function GroupPage({
                   <div>
                     <span className="font-semibold">{s.item.name}</span>
                     <span className="block text-xs text-festa-brown-soft">
-                      {formatBRL(s.item.value_cents)} ÷ {s.eligibleGroupCount}{" "}
-                      família{s.eligibleGroupCount === 1 ? "" : "s"}
-                      {s.item.split_mode === "with_children" &&
-                        " (só quem tem criança)"}
+                      {formatBRL(s.item.value_cents)} ÷ {s.eligibleCount}{" "}
+                      {s.item.split_mode === "with_children"
+                        ? `família${s.eligibleCount === 1 ? "" : "s"} com criança`
+                        : `adulto${s.eligibleCount === 1 ? "" : "s"}`}
+                      {s.item.split_mode === "adults" &&
+                        myAdults > 1 &&
+                        ` × ${myAdults} adultos da sua família`}
                     </span>
                   </div>
                   <span className="font-bold whitespace-nowrap">
-                    {s.quotaCents !== null ? formatBRL(s.quotaCents) : "—"}
+                    {s.unitCents !== null ? formatBRL(shareForGroup(s, group)) : "—"}
                   </span>
                 </li>
               ))}

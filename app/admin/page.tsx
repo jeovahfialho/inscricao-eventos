@@ -79,9 +79,9 @@ export default async function AdminPage() {
                   <span className="font-semibold">{item.name}</span>
                   <span className="block text-xs text-festa-brown-soft">
                     {formatBRL(item.value_cents)} ·{" "}
-                    {item.split_mode === "all"
-                      ? "todas as famílias"
-                      : "apenas famílias com crianças"}
+                    {item.split_mode === "adults"
+                      ? "entre os adultos"
+                      : "entre famílias com crianças"}
                   </span>
                 </div>
                 <form action={deleteItemAction.bind(null, item.id)}>
