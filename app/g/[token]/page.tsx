@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import ConfirmButton from "@/components/ConfirmButton";
 import CopyLinkButton from "@/components/CopyLinkButton";
+import ParticipantList from "@/components/ParticipantList";
+import { isAdmin } from "@/lib/auth";
 import { getGroupByToken, getGroupsWithParticipants, getItems } from "@/lib/db";
+import { ENDERECO, MAPS_URL } from "@/lib/evento";
 import {
   computeItemShares,
   formatBRL,
@@ -35,10 +38,11 @@ export default async function GroupPage({
   const group = await getGroupByToken(token);
   if (!group) notFound();
 
-  const [items, allGroups, headerList] = await Promise.all([
+  const [items, allGroups, headerList, admin] = await Promise.all([
     getItems(),
     getGroupsWithParticipants(),
     headers(),
+    isAdmin(),
   ]);
 
   const host =
@@ -57,8 +61,6 @@ export default async function GroupPage({
   const shares = computeItemShares(items, allGroups);
   const myShares = shares.filter((s) => isGroupEligible(s.item, group));
   const total = groupTotalCents(shares, group);
-  const adults = group.participants.filter((p) => p.kind === "adult").length;
-  const children = group.participants.filter((p) => p.kind === "child").length;
 
   return (
     <div className="pt-4 sm:pt-6 max-w-lg mx-auto flex flex-col gap-5">
@@ -74,14 +76,9 @@ export default async function GroupPage({
       )}
 
       <section className="card p-5 sm:p-7 text-center">
-        <h2 className="text-xl font-bold mb-1">
+        <h2 className="text-xl font-bold mb-4">
           Inscrição de {group.responsible_name}
         </h2>
-        <p className="text-sm text-festa-brown-soft mb-4">
-          {adults} adulto{adults === 1 ? "" : "s"}
-          {children > 0 &&
-            ` · ${children} criança${children === 1 ? "" : "s"}`}
-        </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={qrDataUrl}
@@ -90,8 +87,27 @@ export default async function GroupPage({
           width={260}
           height={260}
         />
-        <p className="text-xs text-festa-brown-soft mt-3 mb-3 break-all">{url}</p>
+        <p className="text-xs text-festa-brown-soft mt-2">
+          Apresente este QR na entrada da festa ou guarde o link para acessar
+          sua inscrição.
+        </p>
+        <p className="text-xs text-festa-brown-soft mt-1 mb-3 break-all">{url}</p>
         <CopyLinkButton url={url} />
+        <div className="mt-4 text-left">
+          <ParticipantList participants={group.participants} />
+        </div>
+        <a
+          href={MAPS_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-[#f0e2c8] bg-white p-3 text-left text-sm hover:bg-[#fdf6e9]"
+        >
+          <span aria-hidden="true">📍</span>
+          <span>
+            <span className="font-semibold block">Local da festa</span>
+            <span className="text-festa-brown-soft">{ENDERECO}</span>
+          </span>
+        </a>
       </section>
 
       <section className="card p-5 sm:p-7">
@@ -137,82 +153,96 @@ export default async function GroupPage({
         )}
       </section>
 
-      <section className="card p-5 sm:p-7">
-        <h3 className="font-bold mb-3">✏️ Participantes</h3>
-        <ul className="flex flex-col gap-3">
-          {group.participants.map((p) => (
-            <li key={p.id} className="rounded-xl border border-[#f0e2c8] bg-white p-3">
-              <form
-                action={updateParticipant.bind(null, token, p.id)}
-                className="flex flex-col gap-2"
-              >
-                <input
-                  type="text"
-                  name="pname"
-                  defaultValue={p.name}
-                  className="input"
-                  required
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <select name="pkind" defaultValue={p.kind} className="input w-auto flex-1 min-w-32">
-                    <option value="adult">🧑 Adulto</option>
-                    <option value="child">🧒 Criança</option>
-                  </select>
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-festa-green text-white text-sm font-semibold px-4 py-2"
+      {!admin && (
+        <p className="text-sm text-festa-brown-soft text-center px-4">
+          ✉️ Precisa alterar ou cancelar a inscrição? Mande mensagem para o
+          administrador da festa.
+        </p>
+      )}
+
+      {admin && (
+        <>
+          <section className="card p-5 sm:p-7 border-2 border-festa-yellow">
+            <h3 className="font-bold mb-1">🔧 Edição (organizador)</h3>
+            <p className="text-xs text-festa-brown-soft mb-3">
+              Só você está vendo esta parte, por estar logado com o PIN.
+            </p>
+            <ul className="flex flex-col gap-3">
+              {group.participants.map((p) => (
+                <li key={p.id} className="rounded-xl border border-[#f0e2c8] bg-white p-3">
+                  <form
+                    action={updateParticipant.bind(null, token, p.id)}
+                    className="flex flex-col gap-2"
                   >
-                    Salvar
-                  </button>
-                  {group.participants.length > 1 && (
-                    <button
-                      type="submit"
-                      formAction={removeParticipant.bind(null, token, p.id)}
-                      className="rounded-lg border-2 border-festa-red text-festa-red text-sm font-semibold px-3 py-1.5"
-                    >
-                      Remover
-                    </button>
-                  )}
-                </div>
-              </form>
-            </li>
-          ))}
-        </ul>
+                    <input
+                      type="text"
+                      name="pname"
+                      defaultValue={p.name}
+                      className="input"
+                      required
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select name="pkind" defaultValue={p.kind} className="input w-auto flex-1 min-w-32">
+                        <option value="adult">🧑 Adulto</option>
+                        <option value="child">🧒 Criança</option>
+                      </select>
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-festa-green text-white text-sm font-semibold px-4 py-2"
+                      >
+                        Salvar
+                      </button>
+                      {group.participants.length > 1 && (
+                        <button
+                          type="submit"
+                          formAction={removeParticipant.bind(null, token, p.id)}
+                          className="rounded-lg border-2 border-festa-red text-festa-red text-sm font-semibold px-3 py-1.5"
+                        >
+                          Remover
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </li>
+              ))}
+            </ul>
 
-        <h4 className="font-semibold text-sm mt-5 mb-2">
-          ➕ Adicionar participante
-        </h4>
-        <form
-          action={addParticipant.bind(null, token)}
-          className="flex flex-col gap-2"
-        >
-          <input
-            type="text"
-            name="pname"
-            placeholder="Nome completo"
-            className="input"
-            required
-          />
-          <div className="flex items-center gap-2">
-            <select name="pkind" defaultValue="adult" className="input w-auto flex-1">
-              <option value="adult">🧑 Adulto</option>
-              <option value="child">🧒 Criança</option>
-            </select>
-            <button type="submit" className="btn-primary text-sm py-2 px-5">
-              Adicionar
-            </button>
-          </div>
-        </form>
-      </section>
+            <h4 className="font-semibold text-sm mt-5 mb-2">
+              ➕ Adicionar participante
+            </h4>
+            <form
+              action={addParticipant.bind(null, token)}
+              className="flex flex-col gap-2"
+            >
+              <input
+                type="text"
+                name="pname"
+                placeholder="Nome completo"
+                className="input"
+                required
+              />
+              <div className="flex items-center gap-2">
+                <select name="pkind" defaultValue="adult" className="input w-auto flex-1">
+                  <option value="adult">🧑 Adulto</option>
+                  <option value="child">🧒 Criança</option>
+                </select>
+                <button type="submit" className="btn-primary text-sm py-2 px-5">
+                  Adicionar
+                </button>
+              </div>
+            </form>
+          </section>
 
-      <form action={deleteGroup.bind(null, token)} className="text-center">
-        <ConfirmButton
-          message="Tem certeza que deseja cancelar a inscrição de toda a família? Essa ação não pode ser desfeita."
-          className="text-sm text-festa-red font-semibold hover:underline"
-        >
-          🗑️ Cancelar inscrição da família
-        </ConfirmButton>
-      </form>
+          <form action={deleteGroup.bind(null, token)} className="text-center">
+            <ConfirmButton
+              message={`Excluir a inscrição da família de ${group.responsible_name}? Essa ação não pode ser desfeita.`}
+              className="text-sm text-festa-red font-semibold hover:underline"
+            >
+              🗑️ Excluir esta inscrição
+            </ConfirmButton>
+          </form>
+        </>
+      )}
     </div>
   );
 }

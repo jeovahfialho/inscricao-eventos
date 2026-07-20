@@ -38,7 +38,10 @@ export default function RootLayout({
           {children}
         </main>
         <footer className="text-center text-xs text-festa-brown-soft pb-4">
-          Festa Julina da Família Simões Mendes · 2026
+          Festa Julina da Família Simões Mendes · 2026 ·{" "}
+          <Link href="/admin" className="underline hover:text-festa-red">
+            Área do organizador
+          </Link>
         </footer>
       </body>
     </html>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ENDERECO, MAPS_URL } from "@/lib/evento";
 
 export default function HomePage() {
   return (
@@ -15,6 +16,18 @@ export default function HomePage() {
           code de acesso e acompanhe o rateio das despesas da festa.
         </p>
       </div>
+      <a
+        href={MAPS_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="card w-full max-w-sm px-4 py-3 flex items-start gap-2 text-left text-sm hover:bg-[#fdf6e9]"
+      >
+        <span aria-hidden="true">📍</span>
+        <span>
+          <span className="font-semibold block">Local da festa</span>
+          <span className="text-festa-brown-soft">{ENDERECO}</span>
+        </span>
+      </a>
       <div className="w-full max-w-sm flex flex-col gap-4">
         <Link href="/inscricao" className="btn-primary text-lg">
           🎟️ Quero me inscrever

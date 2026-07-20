@@ -8,7 +8,7 @@ import {
   deleteItemAction,
   logoutAction,
 } from "./actions";
-import { AddItemForm, LoginForm } from "./AdminForms";
+import { AddItemForm, ChangePinForm, LoginForm } from "./AdminForms";
 
 export const metadata = {
   title: "Organizador — Festa Julina Simões Mendes 2026",
@@ -58,7 +58,12 @@ export default async function AdminPage() {
       </div>
 
       <section className="card p-5 sm:p-7">
-        <h2 className="text-xl font-bold mb-4">🧾 Itens do rateio</h2>
+        <h2 className="text-xl font-bold mb-1">🧾 Itens do rateio</h2>
+        <p className="text-sm text-festa-brown-soft mb-4">
+          É aqui que você define <strong>o que será rateado</strong> entre as
+          famílias (música, bebidas, brinquedos...), com o valor total e a
+          regra de divisão de cada item.
+        </p>
         {items.length === 0 ? (
           <p className="text-sm text-festa-brown-soft mb-4">
             Nenhum item cadastrado ainda.
@@ -95,7 +100,15 @@ export default async function AdminPage() {
       </section>
 
       <section className="card p-5 sm:p-7">
-        <h2 className="text-xl font-bold mb-4">👨‍👩‍👧‍👦 Inscrições</h2>
+        <h2 className="text-xl font-bold mb-1">👨‍👩‍👧‍👦 Inscrições</h2>
+        <p className="text-sm text-festa-brown-soft mb-4">
+          Para <strong>editar</strong> uma família (nomes, adulto/criança),
+          toque nela na página de{" "}
+          <Link href="/inscritos" className="underline">
+            inscritos
+          </Link>{" "}
+          enquanto estiver logado como organizador.
+        </p>
         {groups.length === 0 ? (
           <p className="text-sm text-festa-brown-soft">
             Nenhuma inscrição ainda.
@@ -129,6 +142,14 @@ export default async function AdminPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="card p-5 sm:p-7">
+        <h2 className="text-xl font-bold mb-1">🔑 PIN do organizador</h2>
+        <p className="text-sm text-festa-brown-soft mb-4">
+          Troque o PIN de acesso a esta área. A mudança vale na hora.
+        </p>
+        <ChangePinForm />
       </section>
     </div>
   );

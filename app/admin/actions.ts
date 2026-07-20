@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAdmin, logout, tryLogin } from "@/lib/auth";
+import { isAdmin, logout, setPin, tryLogin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { parseBRLToCents } from "@/lib/rateio";
 
-export type AdminFormState = { error?: string } | null;
+export type AdminFormState = { error?: string; success?: string } | null;
 
 function revalidateAll() {
   revalidatePath("/admin");
@@ -55,6 +55,20 @@ export async function addItemAction(
   );
   revalidateAll();
   return null;
+}
+
+export async function changePinAction(
+  _prev: AdminFormState,
+  formData: FormData
+): Promise<AdminFormState> {
+  if (!(await isAdmin())) return { error: "Sessão expirada. Entre novamente." };
+
+  const newPin = String(formData.get("new_pin") ?? "").trim();
+  if (!/^\d{4,8}$/.test(newPin)) {
+    return { error: "O PIN deve ter de 4 a 8 números." };
+  }
+  await setPin(newPin);
+  return { success: "PIN atualizado com sucesso! Use o novo PIN no próximo acesso." };
 }
 
 export async function deleteItemAction(itemId: string) {

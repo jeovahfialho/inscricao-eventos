@@ -1,4 +1,7 @@
 import Link from "next/link";
+import ConfirmButton from "@/components/ConfirmButton";
+import ParticipantList from "@/components/ParticipantList";
+import { isAdmin } from "@/lib/auth";
 import { getGroupsWithParticipants, getItems } from "@/lib/db";
 import {
   computeItemShares,
@@ -6,6 +9,7 @@ import {
   groupHasChildren,
   groupTotalCents,
 } from "@/lib/rateio";
+import { deleteGroupAction } from "../admin/actions";
 
 export const metadata = {
   title: "Inscritos e rateio — Festa Julina Simões Mendes 2026",
@@ -14,9 +18,10 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function InscritosPage() {
-  const [groups, items] = await Promise.all([
+  const [groups, items, admin] = await Promise.all([
     getGroupsWithParticipants(),
     getItems(),
+    isAdmin(),
   ]);
 
   const shares = computeItemShares(items, groups);
@@ -34,6 +39,13 @@ export default async function InscritosPage() {
           🎟️ Quero me inscrever
         </Link>
       </div>
+
+      {admin && (
+        <div className="rounded-xl border-2 border-festa-yellow bg-[#fdf6e9] text-sm p-3 text-center">
+          🔧 Você está como <strong>organizador</strong>: toque em uma família
+          para editá-la, ou use o botão excluir.
+        </div>
+      )}
 
       <section className="card p-5 sm:p-7">
         <h2 className="text-xl font-bold mb-3">👨‍👩‍👧‍👦 Quem já vai pro arraiá</h2>
@@ -55,20 +67,48 @@ export default async function InscritosPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {groups.map((g) => (
-              <li key={g.id} className="rounded-xl border border-[#f0e2c8] bg-white p-3">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-bold">Família de {g.responsible_name}</span>
-                  {groupHasChildren(g) && (
-                    <span className="chip bg-[#fdeee9] text-festa-orange">
-                      com criança
+              <li
+                key={g.id}
+                className="rounded-xl border border-[#f0e2c8] bg-white p-3 hover:border-festa-orange transition-colors"
+              >
+                <Link href={`/g/${g.access_token}`} className="block">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">
+                      Família de {g.responsible_name}
                     </span>
-                  )}
+                    <span className="flex items-center gap-2 shrink-0">
+                      {groupHasChildren(g) && (
+                        <span className="chip bg-[#fdeee9] text-festa-orange">
+                          com criança
+                        </span>
+                      )}
+                      <span className="text-xs text-festa-brown-soft whitespace-nowrap">
+                        ver QR →
+                      </span>
+                    </span>
+                  </div>
+                </Link>
+                <div className="mt-2">
+                  <ParticipantList participants={g.participants} />
                 </div>
-                <p className="text-sm text-festa-brown-soft">
-                  {g.participants
-                    .map((p) => `${p.kind === "child" ? "🧒" : "🧑"} ${p.name}`)
-                    .join(" · ")}
-                </p>
+                {admin && (
+                  <div className="mt-2 pt-2 border-t border-[#f0e2c8] flex justify-end gap-4">
+                    <Link
+                      href={`/g/${g.access_token}`}
+                      className="text-xs font-semibold text-festa-blue hover:underline"
+                    >
+                      ✏️ editar
+                    </Link>
+                    <form action={deleteGroupAction.bind(null, g.id)}>
+                      <ConfirmButton
+                        message={`Excluir a inscrição da família de ${g.responsible_name}?`}
+                        className="text-xs font-semibold text-festa-red hover:underline"
+                      >
+                        🗑️ excluir
+                      </ConfirmButton>
+                    </form>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -144,6 +184,17 @@ export default async function InscritosPage() {
           </>
         )}
       </section>
+
+      {!admin && (
+        <p className="text-xs text-festa-brown-soft text-center">
+          ✉️ Precisa alterar ou cancelar uma inscrição? Mande mensagem para o
+          administrador da festa. É o organizador?{" "}
+          <Link href="/admin" className="underline">
+            Entre com o PIN
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }
