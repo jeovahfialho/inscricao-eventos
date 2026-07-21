@@ -20,12 +20,24 @@ function getPool(): Pool {
       connectionString,
       max: 3,
       ssl: isLocal ? undefined : { rejectUnauthorized: false },
+      // Todas as tabelas da festa vivem no schema "festa": migrações de
+      // outros apps que resetem o schema "public" não atingem os dados.
+      options: "-csearch_path=festa,public",
     });
   }
   return global.__pgPool;
 }
 
+export function dbHost(): string | null {
+  try {
+    return new URL(connectionString).hostname || null;
+  } catch {
+    return null;
+  }
+}
+
 const SCHEMA_SQL = `
+  CREATE SCHEMA IF NOT EXISTS festa;
   CREATE TABLE IF NOT EXISTS groups (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     responsible_name text NOT NULL,

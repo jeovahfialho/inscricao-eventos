@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ConfirmButton from "@/components/ConfirmButton";
 import { isAdmin } from "@/lib/auth";
-import { getGroupsWithParticipants, getItems } from "@/lib/db";
+import { dbHost, getGroupsWithParticipants, getItems } from "@/lib/db";
 import { formatBRL } from "@/lib/rateio";
 import {
   deleteGroupAction,
@@ -145,12 +145,31 @@ export default async function AdminPage() {
       </section>
 
       <section className="card p-5 sm:p-7">
+        <h2 className="text-xl font-bold mb-1">💾 Backup das inscrições</h2>
+        <p className="text-sm text-festa-brown-soft mb-4">
+          Baixe uma cópia de todas as famílias, participantes e itens do
+          rateio. Guarde o arquivo de tempos em tempos — é o seguro contra
+          qualquer acidente com o banco de dados.
+        </p>
+        <a
+          href="/admin/export"
+          className="btn-primary text-sm py-2 px-4 inline-block"
+        >
+          ⬇️ Baixar backup (JSON)
+        </a>
+      </section>
+
+      <section className="card p-5 sm:p-7">
         <h2 className="text-xl font-bold mb-1">🔑 PIN do organizador</h2>
         <p className="text-sm text-festa-brown-soft mb-4">
           Troque o PIN de acesso a esta área. A mudança vale na hora.
         </p>
         <ChangePinForm />
       </section>
+
+      <p className="text-[0.65rem] text-festa-brown-soft text-center">
+        🗄️ Banco conectado: {dbHost() ?? "não configurado"}
+      </p>
     </div>
   );
 }
